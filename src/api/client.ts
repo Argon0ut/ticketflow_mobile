@@ -13,7 +13,9 @@ export type ApiErrorCode =
   | 'validation_error'
   | 'network'
   | 'timeout'
-  | 'server';
+  | 'server'
+  // Platform screens in mock mode: only check-in is simulated.
+  | 'backend_required';
 
 export const API_ERROR_CODES: readonly ApiErrorCode[] = [
   'invalid_credentials',
@@ -28,11 +30,14 @@ export const API_ERROR_CODES: readonly ApiErrorCode[] = [
   'network',
   'timeout',
   'server',
+  'backend_required',
 ];
 
 export class ApiError extends Error {
   constructor(
-    readonly code: ApiErrorCode,
+    // Known client codes plus any code the backend sends (e.g. `promo_expired`);
+    // screens translate it with `tError`, which falls back to a generic message.
+    readonly code: ApiErrorCode | (string & {}),
     message: string,
   ) {
     super(message);
@@ -47,6 +52,8 @@ export interface ApiClient {
   setTokens(tokens: Tokens | null): void;
   // Called when the client renews an expired access token, so it can be persisted.
   onTokensRefreshed(listener: (tokens: Tokens) => void): void;
+  // Called when the server rejects the refresh token: the session is over.
+  onSessionExpired(listener: () => void): void;
 
   signIn(email: string, password: string): Promise<Session>;
   me(): Promise<User>;

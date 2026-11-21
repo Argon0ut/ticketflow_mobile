@@ -1,46 +1,61 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { useSegments } from 'expo-router';
-import { Tabs } from 'expo-router/js-tabs';
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { Appearance } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { AuthProvider } from '@/auth';
+import { AuthProvider, isStaff, useAuth } from '@/auth';
+import { Loading } from '@/components/ui';
 import { I18nProvider, useI18n } from '@/i18n';
-import { colors, type IconName } from '@/theme';
+import { colors } from '@/theme';
 
-// The scanner and its result fill the screen.
-const FULL_SCREEN_ROUTES = new Set<string>(['scan', 'result']);
+// The UI is designed light-only (app.json userInterfaceStyle), but Expo Go
+// ignores that setting: native pickers, alerts and keyboards would follow a
+// dark system theme and draw white text on our white screens.
+Appearance.setColorScheme('light');
 
-// The selected tab shows the filled icon in the tint color, the others the grey outline.
-function TabIcon({ name, outline, focused }: { name: IconName; outline: IconName; focused: boolean }) {
-  return <Ionicons name={focused ? name : outline} size={24} color={focused ? colors.primary : colors.textMuted} />;
-}
-
-// Two sections: the website for attendees, organizers and admins (WebView), and
-// the native check-in app for event staff (SRS 4.8).
-function RootTabs() {
+function RootNavigator() {
+  const { user, isLoading } = useAuth();
   const { t } = useI18n();
-  const segments = useSegments();
-  const fullScreen = segments.some((s) => FULL_SCREEN_ROUTES.has(s));
+  if (isLoading) return <Loading />;
 
   return (
-    <Tabs
+    <Stack
       screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: fullScreen ? { display: 'none' } : undefined,
+        headerTintColor: colors.primary,
+        headerTitleStyle: { color: colors.text },
+        contentStyle: { backgroundColor: colors.bg },
+        headerBackButtonDisplayMode: 'minimal',
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{ title: t('tabs.website'), tabBarIcon: ({ focused }) => <TabIcon name="ticket" outline="ticket-outline" focused={focused} /> }}
-      />
-      <Tabs.Screen
-        name="checkin"
-        options={{ title: t('tabs.checkin'), tabBarIcon: ({ focused }) => <TabIcon name="scan" outline="scan-outline" focused={focused} /> }}
-      />
-    </Tabs>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      {/* Sign-in is only for signed-out users and closes itself once signed in. */}
+      <Stack.Protected guard={!user}>
+        <Stack.Screen name="auth/login" options={{ title: t('auth.loginTitle'), presentation: 'modal' }} />
+      </Stack.Protected>
+      {/* Like the website, these stay reachable when signed in: registration signs the
+          user in and then shows "check your email"; reset/verify come from email links. */}
+      <Stack.Screen name="auth/register" options={{ title: t('auth.registerTitle'), presentation: 'modal' }} />
+      <Stack.Screen name="auth/forgot-password" options={{ title: t('auth.forgotTitle'), presentation: 'modal' }} />
+      <Stack.Screen name="auth/reset-password" options={{ title: t('auth.resetTitle'), presentation: 'modal' }} />
+      <Stack.Screen name="auth/verify-email" options={{ title: t('auth.verifying'), presentation: 'modal' }} />
+      {/* Support cases open over any tab (event, order, organizer section, More) and go back there. */}
+      <Stack.Screen name="support/new" options={{ title: t('support.new') }} />
+      <Stack.Screen name="support/[caseId]" options={{ title: t('support.title') }} />
+      {/* The scanner covers the tab bar; only organizers and event admins can scan.
+          Attendee search and details opened from it stay inside the scanner flow. */}
+      <Stack.Protected guard={isStaff(user)}>
+        <Stack.Screen name="scan/[eventId]/index" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
+        <Stack.Screen
+          name="scan/[eventId]/result"
+          options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }}
+        />
+        <Stack.Screen
+          name="scan/[eventId]/attendees"
+          options={{ title: t('ci.attendees.title'), headerTransparent: false }}
+        />
+        <Stack.Screen name="scan/[eventId]/attendee/[ticketId]" options={{ title: '' }} />
+      </Stack.Protected>
+    </Stack>
   );
 }
 
@@ -50,7 +65,7 @@ export default function RootLayout() {
       <I18nProvider>
         <AuthProvider>
           <StatusBar style="dark" />
-          <RootTabs />
+          <RootNavigator />
         </AuthProvider>
       </I18nProvider>
     </SafeAreaProvider>

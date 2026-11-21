@@ -1,8 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import {
   ActivityIndicator,
-  Animated,
-  Easing,
   Pressable,
   StyleSheet,
   Text,
@@ -25,31 +23,20 @@ interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> {
   style?: StyleProp<ViewStyle>;
 }
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-// Strong ease-out: the press shows at once and settles without a bounce.
-const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
-
-export function Button({ title, variant = 'primary', loading, disabled, style, onPressIn, onPressOut, ...rest }: ButtonProps) {
+export function Button({ title, variant = 'primary', loading, disabled, style, ...rest }: ButtonProps) {
   const isDisabled = disabled || loading;
-  // A pressed button shrinks a little (on the native driver), so every tap gets an answer.
-  const [scale] = useState(() => new Animated.Value(1));
-  const scaleTo = (toValue: number, duration: number) =>
-    Animated.timing(scale, { toValue, duration, easing: EASE_OUT, useNativeDriver: true }).start();
   return (
-    <AnimatedPressable
+    <Pressable
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityState={{ disabled: !!isDisabled, busy: !!loading }}
       disabled={isDisabled}
-      onPressIn={(e) => {
-        scaleTo(0.97, 120);
-        onPressIn?.(e);
-      }}
-      onPressOut={(e) => {
-        scaleTo(1, 200);
-        onPressOut?.(e);
-      }}
-      style={[styles.button, styles[variant], isDisabled && { opacity: 0.6 }, { transform: [{ scale }] }, style]}
+      style={({ pressed }) => [
+        styles.button,
+        styles[variant],
+        (pressed || isDisabled) && { opacity: 0.6 },
+        style,
+      ]}
       {...rest}
     >
       {loading ? (
@@ -57,7 +44,7 @@ export function Button({ title, variant = 'primary', loading, disabled, style, o
       ) : (
         <Text style={[styles.buttonText, variant === 'secondary' && { color: colors.primary }]}>{title}</Text>
       )}
-    </AnimatedPressable>
+    </Pressable>
   );
 }
 
@@ -79,11 +66,11 @@ export function Loading() {
 }
 
 export function ErrorState({ error, onRetry }: { error: ApiError; onRetry: () => void }) {
-  const { t } = useI18n();
+  const { t, tError } = useI18n();
   return (
     <Centered>
       <Text style={styles.errorText} accessibilityRole="alert">
-        {t(`error.${error.code}`)}
+        {tError(error.code)}
       </Text>
       <Button title={t('common.retry')} variant="secondary" onPress={onRetry} />
     </Centered>
@@ -102,7 +89,7 @@ export function TicketStatusBadge({ status }: { status: TicketStatus }) {
   const color = STATUS_COLORS[status];
   return (
     <View style={[styles.badge, { borderColor: color }]}>
-      <Text style={[styles.badgeText, { color }]}>{t(`ticket.status.${status}`)}</Text>
+      <Text style={[styles.badgeText, { color }]}>{t(`ci.ticket.status.${status}`)}</Text>
     </View>
   );
 }
