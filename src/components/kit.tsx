@@ -464,14 +464,13 @@ export function DateTimeField({
       DateTimePickerAndroid.open({
         value: start,
         mode: 'date',
-        onChange: (e, d) => {
-          if (e.type !== 'set' || !d) return;
+        onValueChange: (_, d) => {
           if (dateOnly) return onChange(dateToWall(d, true));
           DateTimePickerAndroid.open({
             value: d,
             mode: 'time',
             is24Hour: true,
-            onChange: (e2, d2) => e2.type === 'set' && d2 && onChange(dateToWall(d2, false)),
+            onValueChange: (_e, d2) => onChange(dateToWall(d2, false)),
           });
         },
       });
@@ -511,7 +510,7 @@ export function DateTimeField({
             textColor={colors.text}
             accentColor={colors.primary}
             locale={locale === 'en' ? 'en-GB' : `${locale}-KZ`}
-            onChange={(_, d) => d && setDraft(d)}
+            onValueChange={(_, d) => setDraft(d)}
           />
           <Button
             title={t('common.confirm')}
