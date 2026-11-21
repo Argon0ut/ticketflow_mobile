@@ -1,11 +1,17 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { Appearance } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider, isStaff, useAuth } from '@/auth';
 import { Loading } from '@/components/ui';
 import { I18nProvider, useI18n } from '@/i18n';
 import { colors } from '@/theme';
+
+// The UI is designed light-only (app.json userInterfaceStyle), but Expo Go
+// ignores that setting: native pickers, alerts and keyboards would follow a
+// dark system theme and draw white text on our white screens.
+Appearance.setColorScheme('light');
 
 function RootNavigator() {
   const { user, isLoading } = useAuth();

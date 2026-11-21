@@ -4,10 +4,11 @@ import { useState } from 'react';
 import { Image, Share, StyleSheet, Text, View } from 'react-native';
 
 import { platform } from '@/api/platform';
-import { Badge, ConfirmAction, ErrorBox, H1, H2, LinkRow, Muted, Notice, Row, Screen, Stat, StatGrid } from '@/components/kit';
+import { Badge, ConfirmAction, ErrorBox, H1, H2, Muted, Notice, Row, Screen, Stat, StatGrid } from '@/components/kit';
 import { Button, Card } from '@/components/ui';
 import { EventForm } from '@/features/organizer/EventForm';
-import { EVENT_SECTIONS, useManagedEvent } from '@/features/organizer/managedEvent';
+import { useManagedEvent } from '@/features/organizer/managedEvent';
+import { SectionGrid } from '@/features/organizer/SectionGrid';
 import { useI18n } from '@/i18n';
 import { PHASE_TONE } from '@/lib/labels';
 import { colors, radius, space } from '@/theme';
@@ -73,18 +74,7 @@ export default function EventOverviewScreen() {
         </Muted>
       </View>
 
-      <View style={{ gap: space.sm }}>
-        {EVENT_SECTIONS.map((s) => (
-          <LinkRow
-            key={s}
-            href={{ pathname: `/organizer/[eventId]/${s}` as const, params: { eventId: event.id } }}
-            style={styles.sectionRow}
-          >
-            <Text style={styles.sectionText}>{t(`org.tab.${s}`)}</Text>
-            <Text style={styles.chevron}>›</Text>
-          </LinkRow>
-        ))}
-      </View>
+      <SectionGrid event={event} />
 
       {event.is_suspended && <Notice tone="warning">{t('org.suspendedBody', { reason: event.suspended_reason ?? '' })}</Notice>}
       {event.status === 'cancelled' && (
@@ -203,9 +193,6 @@ export default function EventOverviewScreen() {
 
 const styles = StyleSheet.create({
   card: { gap: space.md },
-  sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 52 },
-  sectionText: { fontSize: 16, fontWeight: '600', color: colors.text },
-  chevron: { fontSize: 22, color: colors.textMuted },
   url: {
     fontSize: 14,
     color: colors.text,

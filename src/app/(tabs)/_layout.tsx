@@ -1,14 +1,19 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router/js-tabs';
-import { Text, type ColorValue } from 'react-native';
+import type { ComponentProps } from 'react';
+import type { ColorValue } from 'react-native';
 
 import { isStaff, useAuth } from '@/auth';
 import { UnreadProvider, useUnread } from '@/features/support/unread';
 import { useI18n } from '@/i18n';
 import { colors } from '@/theme';
 
-const icon = (glyph: string) =>
-  function TabIcon({ color }: { color: ColorValue }) {
-    return <Text style={{ fontSize: 20, color }}>{glyph}</Text>;
+type IconName = ComponentProps<typeof Ionicons>['name'];
+
+// Filled icon for the active tab, outline for the others (iOS convention).
+const icon = (name: string) =>
+  function TabIcon({ color, focused, size }: { color: ColorValue; focused: boolean; size: number }) {
+    return <Ionicons name={(focused ? name : `${name}-outline`) as IconName} size={size} color={color as string} />;
   };
 
 export default function TabsLayout() {
@@ -30,20 +35,22 @@ function TabsNavigator() {
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        tabBarStyle: { borderTopColor: colors.border },
       }}
     >
-      <Tabs.Screen name="events" options={{ title: t('nav.events'), tabBarIcon: icon('◎') }} />
-      <Tabs.Screen name="tickets" options={{ title: t('nav.myTickets'), tabBarIcon: icon('▤') }} />
-      <Tabs.Screen name="organizer" options={{ title: t('nav.organizer'), tabBarIcon: icon('▦') }} />
+      <Tabs.Screen name="events" options={{ title: t('nav.events'), tabBarIcon: icon('calendar') }} />
+      <Tabs.Screen name="tickets" options={{ title: t('nav.myTickets'), tabBarIcon: icon('ticket') }} />
+      <Tabs.Screen name="organizer" options={{ title: t('nav.organizer'), tabBarIcon: icon('briefcase') }} />
       <Tabs.Screen
         name="checkin"
-        options={{ title: t('tab.checkin'), tabBarIcon: icon('⌗'), href: isStaff(user) ? undefined : null }}
+        options={{ title: t('tab.checkin'), tabBarIcon: icon('qr-code'), href: isStaff(user) ? undefined : null }}
       />
       <Tabs.Screen
         name="more"
         options={{
           title: t('tab.more'),
-          tabBarIcon: icon('☰'),
+          tabBarIcon: icon('ellipsis-horizontal-circle'),
           tabBarBadge: unread > 0 ? (unread > 99 ? '99+' : unread) : undefined,
         }}
       />

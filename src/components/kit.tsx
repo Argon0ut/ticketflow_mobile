@@ -507,6 +507,9 @@ export function DateTimeField({
             value={draft}
             mode={dateOnly ? 'date' : 'datetime'}
             display="inline"
+            themeVariant="light"
+            textColor={colors.text}
+            accentColor={colors.primary}
             locale={locale === 'en' ? 'en-GB' : `${locale}-KZ`}
             onChange={(_, d) => d && setDraft(d)}
           />
