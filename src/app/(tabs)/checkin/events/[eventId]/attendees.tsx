@@ -1,8 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import * as Haptics from 'expo-haptics';
 import { Link, useLocalSearchParams, useSegments } from 'expo-router';
 import { useEffect, useMemo, useState, type ComponentProps } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   Pressable,
   RefreshControl,
@@ -14,7 +16,8 @@ import {
 } from 'react-native';
 
 import type { Ticket, TicketStatus } from '@/api';
-import { api } from '@/api';
+import { api, ApiError } from '@/api';
+import { useAuth } from '@/auth';
 import { ErrorState, Loading } from '@/components/ui';
 import { useApiQuery } from '@/hooks/useApiQuery';
 import { useI18n } from '@/i18n';
@@ -60,7 +63,7 @@ export default function AttendeesScreen() {
     return () => clearTimeout(id);
   }, [input]);
 
-  const { data, error, isLoading, isRefreshing, refresh } = useApiQuery(
+  const { data, setData, error, isLoading, isRefreshing, refresh } = useApiQuery(
     () => api.searchAttendees(eventId, query),
     [eventId, query],
   );
@@ -146,21 +149,62 @@ export default function AttendeesScreen() {
               <Text style={styles.emptyText}>{t('ci.attendees.empty')}</Text>
             </View>
           }
-          renderItem={({ item }) => <AttendeeRow item={item} eventId={eventId} inScanner={inScanner} />}
+          renderItem={({ item }) => (
+            <AttendeeRow
+              item={item}
+              eventId={eventId}
+              inScanner={inScanner}
+              onUpdated={(updated) => setData((data ?? []).map((x) => (x.id === updated.id ? updated : x)))}
+            />
+          )}
         />
       )}
     </View>
   );
 }
 
-function AttendeeRow({ item, eventId, inScanner }: { item: Ticket; eventId: string; inScanner: boolean }) {
-  const { t, formatTime } = useI18n();
+function AttendeeRow({
+  item,
+  eventId,
+  inScanner,
+  onUpdated,
+}: {
+  item: Ticket;
+  eventId: string;
+  inScanner: boolean;
+  onUpdated: (ticket: Ticket) => void;
+}) {
+  const { t, tError, formatTime } = useI18n();
+  const { handleUnauthorized } = useAuth();
+  const [busy, setBusy] = useState(false);
   const look = STATUS_LOOK[item.status];
   const status =
     item.status === 'checked_in' && item.checked_in_at
       ? `${t('ci.ticket.status.checked_in')} · ${formatTime(item.checked_in_at)}`
       : t(`ci.ticket.status.${item.status}`);
   const voided = item.status === 'cancelled' || item.status === 'refunded';
+
+  // Same request and feedback as "Check in manually" on the attendee screen,
+  // without opening it: the fast path at the door.
+  const checkIn = async () => {
+    setBusy(true);
+    try {
+      const result = await api.checkIn(eventId, item.id);
+      if (result.ticket) onUpdated(result.ticket);
+      if (result.result === 'admitted') {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      } else {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+        Alert.alert(t(`ci.result.${result.result}`), t(`ci.result.${result.result}.body`));
+      }
+    } catch (e) {
+      const code = e instanceof ApiError ? e.code : 'server';
+      if (code === 'unauthorized') handleUnauthorized();
+      Alert.alert(tError(code));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <Link
@@ -201,7 +245,26 @@ function AttendeeRow({ item, eventId, inScanner }: { item: Ticket; eventId: stri
           </View>
         </View>
 
-        <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+        {item.status === 'valid' && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${t('ci.ticket.checkInShort')}: ${item.attendee_name}`}
+            accessibilityState={{ busy }}
+            disabled={busy}
+            onPress={checkIn}
+            hitSlop={6}
+            style={({ pressed }) => [styles.checkIn, (pressed || busy) && styles.checkInPressed]}
+          >
+            {busy ? (
+              <ActivityIndicator size="small" color={colors.primaryText} />
+            ) : (
+              <>
+                <Ionicons name="checkmark" size={16} color={colors.primaryText} />
+                <Text style={styles.checkInText}>{t('ci.ticket.checkInShort')}</Text>
+              </>
+            )}
+          </Pressable>
+        )}
       </Pressable>
     </Link>
   );
@@ -288,6 +351,19 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   statusText: { fontSize: 12, fontWeight: '700' },
+  checkIn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    minWidth: 104,
+    minHeight: 40,
+    paddingHorizontal: space.md,
+    borderRadius: 999,
+    backgroundColor: colors.success,
+  },
+  checkInPressed: { opacity: 0.7 },
+  checkInText: { fontSize: 14, fontWeight: '700', color: colors.primaryText },
   empty: { alignItems: 'center', gap: space.md, marginTop: space.xxl * 2 },
   emptyIcon: {
     width: 64,

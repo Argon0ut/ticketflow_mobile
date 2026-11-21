@@ -51,12 +51,9 @@ export function SectionGrid({ event }: { event: OrganizerEvent }) {
                 </View>
                 {count !== undefined && <Text style={[styles.count, { color: look.tint }]}>{count}</Text>}
               </View>
-              <View style={styles.bottom}>
-                <Text style={styles.label} numberOfLines={1}>
-                  {label}
-                </Text>
-                <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
-              </View>
+              <Text style={styles.label} numberOfLines={1}>
+                {label}
+              </Text>
             </Pressable>
           </Link>
         );
@@ -88,6 +85,5 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
   bubble: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   count: { fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'] },
-  bottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.xs },
-  label: { flexShrink: 1, fontSize: 15, fontWeight: '700', color: colors.text },
+  label: { fontSize: 15, fontWeight: '700', color: colors.text },
 });
