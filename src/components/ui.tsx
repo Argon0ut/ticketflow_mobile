@@ -1,6 +1,8 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
+  Animated,
+  Easing,
   Pressable,
   StyleSheet,
   Text,
@@ -23,20 +25,31 @@ interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> {
   style?: StyleProp<ViewStyle>;
 }
 
-export function Button({ title, variant = 'primary', loading, disabled, style, ...rest }: ButtonProps) {
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+// Strong ease-out: the press shows at once and settles without a bounce.
+const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
+
+export function Button({ title, variant = 'primary', loading, disabled, style, onPressIn, onPressOut, ...rest }: ButtonProps) {
   const isDisabled = disabled || loading;
+  // A pressed button shrinks a little (on the native driver), so every tap gets an answer.
+  const [scale] = useState(() => new Animated.Value(1));
+  const scaleTo = (toValue: number, duration: number) =>
+    Animated.timing(scale, { toValue, duration, easing: EASE_OUT, useNativeDriver: true }).start();
   return (
-    <Pressable
+    <AnimatedPressable
       accessibilityRole="button"
       accessibilityLabel={title}
       accessibilityState={{ disabled: !!isDisabled, busy: !!loading }}
       disabled={isDisabled}
-      style={({ pressed }) => [
-        styles.button,
-        styles[variant],
-        (pressed || isDisabled) && { opacity: 0.6 },
-        style,
-      ]}
+      onPressIn={(e) => {
+        scaleTo(0.97, 120);
+        onPressIn?.(e);
+      }}
+      onPressOut={(e) => {
+        scaleTo(1, 200);
+        onPressOut?.(e);
+      }}
+      style={[styles.button, styles[variant], isDisabled && { opacity: 0.6 }, { transform: [{ scale }] }, style]}
       {...rest}
     >
       {loading ? (
@@ -44,7 +57,7 @@ export function Button({ title, variant = 'primary', loading, disabled, style, .
       ) : (
         <Text style={[styles.buttonText, variant === 'secondary' && { color: colors.primary }]}>{title}</Text>
       )}
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 

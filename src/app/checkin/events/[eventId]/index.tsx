@@ -57,7 +57,8 @@ export default function EventDashboardScreen() {
         >
           <Text style={styles.big}>{checked_in}</Text>
           <Text style={styles.bigOf}>/ {registered}</Text>
-          <Text style={styles.pct}>{pct}%</Text>
+          {/* Nobody in yet is not a success: grey until the first check-in. */}
+          <Text style={[styles.pct, pct === 0 && { color: colors.textMuted }]}>{pct}%</Text>
         </View>
         <View style={styles.bar}>
           <View style={[styles.barFill, { width: `${pct}%` }]} />
@@ -108,7 +109,7 @@ const styles = StyleSheet.create({
   bigRow: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm },
   big: { fontSize: 48, fontWeight: '800', color: colors.text, fontVariant: ['tabular-nums'] },
   bigOf: { fontSize: 22, color: colors.textMuted, fontVariant: ['tabular-nums'] },
-  pct: { marginLeft: 'auto', fontSize: 22, fontWeight: '700', color: colors.success },
+  pct: { marginLeft: 'auto', fontSize: 22, fontWeight: '700', color: colors.success, fontVariant: ['tabular-nums'] },
   bar: { height: 8, borderRadius: 4, backgroundColor: colors.border, overflow: 'hidden' },
   barFill: { height: '100%', backgroundColor: colors.success },
   statsRow: { flexDirection: 'row', justifyContent: 'space-between' },

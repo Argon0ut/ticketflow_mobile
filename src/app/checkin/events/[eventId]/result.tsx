@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -42,7 +43,7 @@ export default function ScanResultScreen() {
     <View style={[styles.root, { backgroundColor: style.bg }]}>
       <SafeAreaView style={styles.safe}>
         <View style={styles.head} accessible accessibilityRole="header" accessibilityLabel={`${title}. ${body}`}>
-          <Text style={styles.icon}>{style.icon}</Text>
+          <Ionicons name={style.icon} size={104} color="#fff" />
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.body}>{body}</Text>
         </View>
@@ -83,7 +84,6 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   safe: { flex: 1, padding: space.xl, justifyContent: 'space-between' },
   head: { alignItems: 'center', gap: space.md, marginTop: space.xxl },
-  icon: { fontSize: 96, color: '#fff', fontWeight: '800' },
   title: { fontSize: 34, fontWeight: '800', color: '#fff', textAlign: 'center' },
   body: { fontSize: 18, color: '#fff', textAlign: 'center', opacity: 0.95 },
   ticket: {
