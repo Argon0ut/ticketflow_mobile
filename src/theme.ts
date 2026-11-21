@@ -29,3 +29,11 @@ export const outcomeStyle: Record<ScanOutcome, { bg: string; icon: string }> = {
   wrong_event: { bg: colors.info, icon: '⇄' },
   campaign_qr: { bg: colors.neutral, icon: '%' },
 };
+
+// Shared header look for every stack.
+export const stackScreenOptions = {
+  headerTintColor: colors.primary,
+  headerTitleStyle: { color: colors.text },
+  contentStyle: { backgroundColor: colors.bg },
+  headerBackButtonDisplayMode: 'minimal' as const,
+};

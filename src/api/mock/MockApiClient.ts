@@ -84,6 +84,10 @@ export class MockApiClient implements ApiClient {
     // Mock tokens never expire.
   }
 
+  onSessionExpired() {
+    // Mock sessions never expire.
+  }
+
   async signIn(email: string, password: string): Promise<Session> {
     await this.delay();
     const user = USERS.find((u) => u.email === email.trim().toLowerCase() && u.password === password);

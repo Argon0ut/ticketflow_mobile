@@ -13,6 +13,12 @@ interface I18nValue {
   locale: Locale;
   setLocale: (l: Locale) => void;
   t: Translate;
+  /** Message for an API error code; unknown codes fall back to a generic one (as on the web). */
+  tError: (code: string) => string;
+  money: (amount: number, currency?: string) => string;
+  /** Website format: weekday, day, month, time — in the event's own time zone. */
+  dateTime: (iso: string, timeZone: string) => string;
+  time: (iso: string, timeZone?: string) => string;
   formatDateTime: (iso: string, timeZone?: string) => string;
   formatTime: (iso: string, timeZone?: string) => string;
 }
@@ -28,9 +34,9 @@ function isLocale(v: string | null): v is Locale {
   return v !== null && v in dictionaries;
 }
 
-// Intl locale tags. kk-KZ formatting is not in every Hermes ICU build, so
-// dates for Kazakh fall back to ru-KZ, which uses the same conventions.
-const INTL_TAG: Record<Locale, string> = { kk: 'ru-KZ', ru: 'ru-KZ', en: 'en-GB' };
+// Intl locale tags, as on the website. An engine without Kazakh data falls
+// back to its default locale instead of throwing.
+const INTL_TAG: Record<Locale, string> = { kk: 'kk-KZ', ru: 'ru-KZ', en: 'en-GB' };
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(deviceLocale);
@@ -55,11 +61,27 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         return new Date(iso).toLocaleString();
       }
     };
+    const tag = INTL_TAG[locale];
+    const has = (key: string): key is MessageKey => key in dict;
     return {
       locale,
       setLocale,
       t: (key, params) =>
         dict[key].replace(/\{(\w+)\}/g, (m, name: string) => (params && name in params ? String(params[name]) : m)),
+      tError: (code) => {
+        const key = `error.${code}`;
+        return has(key) ? dict[key] : dict['error.server'];
+      },
+      money: (amount, currency = 'KZT') => {
+        try {
+          return new Intl.NumberFormat(tag, { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount);
+        } catch {
+          return `${amount} ${currency}`;
+        }
+      },
+      dateTime: (iso, tz) =>
+        fmt(iso, { weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }, tz),
+      time: (iso, tz) => fmt(iso, { hour: '2-digit', minute: '2-digit' }, tz),
       formatDateTime: (iso, tz) =>
         fmt(iso, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }, tz),
       formatTime: (iso, tz) => fmt(iso, { hour: '2-digit', minute: '2-digit' }, tz),

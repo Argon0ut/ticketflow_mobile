@@ -16,8 +16,8 @@ interface State<T> {
   updatedAt: Date | null;
 }
 
-// Minimal fetch-state hook: loads when deps change, optional polling while
-// focused, signs out on 401. Responses for outdated deps are dropped.
+// Minimal fetch-state hook: loads when deps change and on refocus, optional
+// polling while focused, signs out on 401. Responses for outdated deps are dropped.
 export function useApiQuery<T>(fetcher: () => Promise<T>, deps: (string | undefined)[], { pollMs }: Options = {}) {
   const { handleUnauthorized } = useAuth();
   const key = JSON.stringify(deps);
@@ -48,6 +48,16 @@ export function useApiQuery<T>(fetcher: () => Promise<T>, deps: (string | undefi
   useEffect(() => {
     load(key);
   }, [key, load]);
+
+  // Refetch when the screen comes back into view: on the website every page
+  // remounts on navigation, so data is never older than the last visit.
+  const focusedBefore = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (focusedBefore.current) load(latestKey.current);
+      focusedBefore.current = true;
+    }, [load]),
+  );
 
   useFocusEffect(
     useCallback(() => {

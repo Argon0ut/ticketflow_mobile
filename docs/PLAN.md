@@ -128,3 +128,62 @@ src/
   hooks/                     data hooks (polling, focus refresh)
   theme.ts
 ```
+
+---
+
+## Phase 2 — Web parity (2026-11-21)
+
+The app grows from a check-in tool into the full BiletFlow app: everything the website
+(`ticketflow_frontend`) does, with the existing staff scanner kept as its own tab. The web app is
+the reference for every rule; screens call the same endpoints with the same parameters, and the
+server stays the only place where prices, discounts, permissions and check-in rules are decided.
+
+### Architecture
+- **API.** `src/api/schema.d.ts` is copied from the web (generated from the backend OpenAPI).
+  `src/api/platform.ts` is a 1:1 port of the web `api` object on top of the existing HTTP client
+  (same token store and refresh). Authenticated files: ticket QR SVGs are fetched as text and drawn
+  with `react-native-svg`; PDFs/CSVs/campaign QR PNGs are downloaded with `expo-file-system` and
+  handed to the share sheet (`expo-sharing`). Cover upload uses `expo-image-picker`.
+- **Mock mode.** The in-process mock still covers check-in only. Without `EXPO_PUBLIC_API_URL`
+  every other screen shows "needs backend".
+- **i18n.** The web dictionaries (`ru` key set, `kk`, `en`) are copied verbatim into
+  `src/i18n/web/`. The check-in strings move under a `ci.` prefix so the two key sets never
+  collide. `tError`, `money`, `dateTime`, `time` behave as on the web.
+- **Auth.** Like the web: browsing events needs no account; sign-in accepts every role; register,
+  verify email, forgot/reset password. The staff role check moves from sign-in to the Check-in tab.
+- **Navigation (Expo Router).** Bottom tabs: **Events** · **My tickets** · **Organizer** ·
+  **Check-in** (only for organizers and event admins) · **More** (notifications, support, admin
+  for platform admins, settings). Tabs that need an account show a sign-in prompt, like the web
+  `RequireAuth`. Organizer screens without the organizer role show "become an organizer", like
+  `RequireOrganizer`. The camera scanner and scan result are root-level full-screen routes.
+
+### Screens (web page → mobile route)
+| Web | Mobile |
+| --- | --- |
+| `/` EventsPage (search, city, category, load more) | `(tabs)/events/index` |
+| `/events/:id` EventPage (tickets, promo code, campaign `?c=`, preview, order, report, ask organizer) | `(tabs)/events/[eventId]` |
+| `/login` `/register` `/verify-email` `/forgot-password` `/reset-password` | root `auth/*` modals |
+| `/orders`, `/orders/:id` (ticket QR, PDF, cancel, 5 s polling) | `(tabs)/tickets/*` |
+| `/notifications` + bell | `(tabs)/more/notifications` + unread badge on More |
+| `/support` | `(tabs)/more/support` |
+| `/support/new`, `/support/:id` | root `support/new`, `support/[caseId]` (open over any tab, Back returns there) |
+| `/organizer` home, profile / become organizer, new event | `(tabs)/organizer/*` |
+| `/organizer/events/:id/*` overview, tickets, attendees, orders, staff, campaigns, analytics, history, support | `(tabs)/organizer/[eventId]/*` with a section switcher |
+| `/admin/*` overview, users, events, reports, orders, campaigns | `(tabs)/more/admin/*` |
+| — (mobile only) staff check-in | `(tabs)/checkin/*`; full-screen flow `scan/[eventId]`, `…/result`, `…/attendees`, `…/attendee/[ticketId]` |
+
+### Stages
+1. Foundation: schema, platform client, i18n merge, auth rework, tab navigation, shared UI kit. 
+2. Port screens in parallel: (A) auth + attendee, (B) organizer setup + event form + overview +
+   ticket types, (C) organizer attendees/orders/staff/campaigns/analytics/history/support,
+   (D) notifications, support, admin, More.
+3. Move check-in under its tab; scanner full-screen at root.
+4. Typecheck, lint, unit tests, contract run against the live backend, independent review. ✅
+   Review fixes: QR SVGs scaled via viewBox (were cropped), cross-tab navigation anchored,
+   support screens at the root, scanner keeps attendee screens inside its flow, no timeout on
+   platform requests (8 s only for check-in), rejected refresh signs out everywhere, data
+   refetched when a screen regains focus (web remounts pages), shared unread counter.
+
+Known gaps: no device run yet (camera, share sheet, image picker need a development build);
+email links open the website, not the app (no universal links yet); large camera photos may
+exceed the 5 MB cover limit (no client-side resize).

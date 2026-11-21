@@ -66,11 +66,11 @@ export function Loading() {
 }
 
 export function ErrorState({ error, onRetry }: { error: ApiError; onRetry: () => void }) {
-  const { t } = useI18n();
+  const { t, tError } = useI18n();
   return (
     <Centered>
       <Text style={styles.errorText} accessibilityRole="alert">
-        {t(`error.${error.code}`)}
+        {tError(error.code)}
       </Text>
       <Button title={t('common.retry')} variant="secondary" onPress={onRetry} />
     </Centered>
@@ -89,7 +89,7 @@ export function TicketStatusBadge({ status }: { status: TicketStatus }) {
   const color = STATUS_COLORS[status];
   return (
     <View style={[styles.badge, { borderColor: color }]}>
-      <Text style={[styles.badgeText, { color }]}>{t(`ticket.status.${status}`)}</Text>
+      <Text style={[styles.badgeText, { color }]}>{t(`ci.ticket.status.${status}`)}</Text>
     </View>
   );
 }
