@@ -19,6 +19,7 @@ import {
   type TextInputProps,
   type TextStyle,
   type ViewStyle,
+  useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -329,6 +330,7 @@ export function Sheet({
   closeLabel?: string;
   children: ReactNode;
 }) {
+  const { height } = useWindowDimensions();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={closeLabel} />
@@ -341,7 +343,7 @@ export function Sheet({
             </Pressable>
           )}
         </View>
-        <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 480 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: height * 0.75 }}>
           {children}
         </ScrollView>
       </SafeAreaView>
@@ -502,23 +504,27 @@ export function DateTimeField({
       {hint && <Text style={styles.hint}>{hint}</Text>}
       {Platform.OS === 'ios' && (
         <Sheet visible={iosOpen} title={label} onClose={() => setIosOpen(false)}>
-          <DateTimePicker
-            value={draft}
-            mode={dateOnly ? 'date' : 'datetime'}
-            display="inline"
-            themeVariant="light"
-            textColor={colors.text}
-            accentColor={colors.primary}
-            locale={locale === 'en' ? 'en-GB' : `${locale}-KZ`}
-            onValueChange={(_, d) => setDraft(d)}
-          />
-          <Button
-            title={t('common.confirm')}
-            onPress={() => {
-              onChange(dateToWall(draft, dateOnly));
-              setIosOpen(false);
-            }}
-          />
+          <View style={styles.pickerBody}>
+            <DateTimePicker
+              value={draft}
+              mode={dateOnly ? 'date' : 'datetime'}
+              display="inline"
+              themeVariant="light"
+              textColor={colors.text}
+              accentColor={colors.primary}
+              locale={locale === 'en' ? 'en-GB' : `${locale}-KZ`}
+              onValueChange={(_, d) => setDraft(d)}
+            />
+            {/* Keep the picker's time row well clear of the confirm button. */}
+            <View style={styles.divider} />
+            <Button
+              title={t('common.confirm')}
+              onPress={() => {
+                onChange(dateToWall(draft, dateOnly));
+                setIosOpen(false);
+              }}
+            />
+          </View>
         </Sheet>
       )}
     </View>
@@ -617,4 +623,6 @@ const styles = StyleSheet.create({
     gap: space.md,
   },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.xl, gap: space.lg },
+  pickerBody: { gap: space.lg, paddingTop: space.sm, paddingBottom: space.md },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
 });
