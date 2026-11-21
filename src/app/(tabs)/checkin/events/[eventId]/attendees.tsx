@@ -206,24 +206,18 @@ function AttendeeRow({
     }
   };
 
+  const href = inScanner
+    ? ({ pathname: '/scan/[eventId]/attendee/[ticketId]', params: { eventId, ticketId: item.id } } as const)
+    : ({ pathname: '/checkin/events/[eventId]/attendee/[ticketId]', params: { eventId, ticketId: item.id } } as const);
+
+  // A separate card per attendee; actions are explicit buttons at the bottom
+  // so it is obvious what can be tapped.
   return (
-    <Link
-      href={
-        inScanner
-          ? { pathname: '/scan/[eventId]/attendee/[ticketId]', params: { eventId, ticketId: item.id } }
-          : { pathname: '/checkin/events/[eventId]/attendee/[ticketId]', params: { eventId, ticketId: item.id } }
-      }
-      asChild
-    >
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${item.attendee_name}, ${item.ticket_type_name}, ${status}`}
-        style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-      >
+    <View style={styles.card} accessible={false}>
+      <View style={styles.info}>
         <View style={[styles.avatar, { backgroundColor: look.bg }]}>
           <Text style={[styles.avatarText, { color: look.fg }]}>{initials(item.attendee_name)}</Text>
         </View>
-
         <View style={styles.main}>
           <Text style={[styles.name, voided && styles.voided]} numberOfLines={1}>
             {item.attendee_name}
@@ -239,12 +233,27 @@ function AttendeeRow({
             {/* Ticket IDs are UUIDs; the prefix is enough to search by. */}
             <Text style={styles.ticketId}>#{item.id.slice(0, 8)}</Text>
           </View>
-          <View style={[styles.status, { backgroundColor: look.bg }]}>
-            <Ionicons name={look.icon} size={14} color={look.fg} />
-            <Text style={[styles.statusText, { color: look.fg }]}>{status}</Text>
-          </View>
         </View>
+      </View>
 
+      <View style={[styles.status, { backgroundColor: look.bg }]}>
+        <Ionicons name={look.icon} size={16} color={look.fg} />
+        <Text style={[styles.statusText, { color: look.fg }]}>{status}</Text>
+      </View>
+
+      <View style={styles.actions}>
+        <Link href={href} asChild>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${t('ci.result.details')}: ${item.attendee_name}`}
+            style={({ pressed }) => [styles.action, styles.actionSecondary, pressed && styles.actionPressed]}
+          >
+            <Ionicons name="person-circle-outline" size={18} color={colors.primary} />
+            <Text style={[styles.actionText, { color: colors.primary }]} numberOfLines={1}>
+              {t('ci.result.details')}
+            </Text>
+          </Pressable>
+        </Link>
         {item.status === 'valid' && (
           <Pressable
             accessibilityRole="button"
@@ -252,21 +261,22 @@ function AttendeeRow({
             accessibilityState={{ busy }}
             disabled={busy}
             onPress={checkIn}
-            hitSlop={6}
-            style={({ pressed }) => [styles.checkIn, (pressed || busy) && styles.checkInPressed]}
+            style={({ pressed }) => [styles.action, styles.actionPrimary, (pressed || busy) && styles.actionPressed]}
           >
             {busy ? (
               <ActivityIndicator size="small" color={colors.primaryText} />
             ) : (
               <>
-                <Ionicons name="checkmark" size={16} color={colors.primaryText} />
-                <Text style={styles.checkInText}>{t('ci.ticket.checkInShort')}</Text>
+                <Ionicons name="checkmark-circle" size={18} color={colors.primaryText} />
+                <Text style={[styles.actionText, { color: colors.primaryText }]} numberOfLines={1}>
+                  {t('ci.ticket.checkInShort')}
+                </Text>
               </>
             )}
           </Pressable>
         )}
-      </Pressable>
-    </Link>
+      </View>
+    </View>
   );
 }
 
@@ -314,23 +324,21 @@ const styles = StyleSheet.create({
   },
   chipCountActive: { backgroundColor: 'rgba(255,255,255,0.22)' },
   chipCountText: { fontSize: 12, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
-  list: { padding: space.lg, gap: space.sm, paddingBottom: space.xxl * 2 },
+  list: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl * 2 },
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: space.md,
-    padding: space.md,
+    padding: space.lg,
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
     shadowColor: '#0F172A',
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 1,
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
   },
-  pressed: { opacity: 0.7 },
+  info: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   avatar: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
   avatarText: { fontSize: 16, fontWeight: '800' },
   main: { flex: 1, gap: 3 },
@@ -341,29 +349,29 @@ const styles = StyleSheet.create({
   type: { flexShrink: 1, fontSize: 13, fontWeight: '600', color: colors.text },
   ticketId: { fontSize: 12, color: colors.textMuted, fontVariant: ['tabular-nums'] },
   status: {
-    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginTop: 3,
-    paddingHorizontal: space.sm,
-    paddingVertical: 3,
-    borderRadius: 999,
+    gap: 6,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+    borderRadius: radius.md,
   },
-  statusText: { fontSize: 12, fontWeight: '700' },
-  checkIn: {
+  statusText: { fontSize: 14, fontWeight: '700' },
+  actions: { flexDirection: 'row', gap: space.md },
+  action: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
-    minWidth: 104,
-    minHeight: 40,
+    gap: 6,
+    minHeight: 46,
     paddingHorizontal: space.md,
-    borderRadius: 999,
-    backgroundColor: colors.success,
+    borderRadius: radius.md,
   },
-  checkInPressed: { opacity: 0.7 },
-  checkInText: { fontSize: 14, fontWeight: '700', color: colors.primaryText },
+  actionSecondary: { borderWidth: 1.5, borderColor: colors.primary, backgroundColor: colors.surface },
+  actionPrimary: { backgroundColor: colors.success },
+  actionPressed: { opacity: 0.7 },
+  actionText: { fontSize: 15, fontWeight: '700', flexShrink: 1 },
   empty: { alignItems: 'center', gap: space.md, marginTop: space.xxl * 2 },
   emptyIcon: {
     width: 64,

@@ -63,7 +63,7 @@ export function SectionGrid({ event }: { event: OrganizerEvent }) {
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.lg },
   card: {
     flexGrow: 1,
     flexBasis: '45%',
