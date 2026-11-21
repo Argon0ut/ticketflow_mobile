@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
-import { Link, useLocalSearchParams, useSegments } from 'expo-router';
+import { router, useLocalSearchParams, useSegments } from 'expo-router';
 import { useEffect, useMemo, useState, type ComponentProps } from 'react';
 import {
   ActivityIndicator,
@@ -242,18 +242,18 @@ function AttendeeRow({
       </View>
 
       <View style={styles.actions}>
-        <Link href={href} asChild>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${t('ci.result.details')}: ${item.attendee_name}`}
-            style={({ pressed }) => [styles.action, styles.actionSecondary, pressed && styles.actionPressed]}
-          >
-            <Ionicons name="person-circle-outline" size={18} color={colors.primary} />
-            <Text style={[styles.actionText, { color: colors.primary }]} numberOfLines={1}>
-              {t('ci.result.details')}
-            </Text>
-          </Pressable>
-        </Link>
+        {/* Plain Pressable + router.push: Link asChild drops function styles (layout broke). */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${t('ci.result.details')}: ${item.attendee_name}`}
+          onPress={() => router.push(href)}
+          style={({ pressed }) => [styles.action, styles.actionSecondary, pressed && styles.actionPressed]}
+        >
+          <Ionicons name="person-circle-outline" size={18} color={colors.primary} />
+          <Text style={[styles.actionText, { color: colors.primary }]} numberOfLines={1}>
+            {t('ci.result.details')}
+          </Text>
+        </Pressable>
         {item.status === 'valid' && (
           <Pressable
             accessibilityRole="button"

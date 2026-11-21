@@ -1,9 +1,9 @@
 import { Link, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { platform } from '@/api/platform';
-import { ErrorBox, LinkRow, Screen, Stat, StatGrid } from '@/components/kit';
+import { ErrorBox, LinkRow, Screen, Stat, StatGrid, Tappable } from '@/components/kit';
 import { Button, Loading } from '@/components/ui';
 import { AdminGate } from '@/features/admin/components';
 import { useLoad } from '@/hooks/useLoad';
@@ -13,13 +13,13 @@ import { colors, space } from '@/theme';
 function StatLink({ href, label, value }: { href: Href; label: string; value: number }) {
   return (
     <Link href={href} asChild>
-      <Pressable
+      <Tappable
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${value}`}
-        style={({ pressed }) => [styles.statLink, pressed && { opacity: 0.7 }]}
+        style={styles.statLink}
       >
         <Stat label={label} value={value} />
-      </Pressable>
+      </Tappable>
     </Link>
   );
 }

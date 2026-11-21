@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Link } from 'expo-router';
 import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import type { OrganizerEvent } from '@/api/platform';
+import { Tappable } from '@/components/kit';
 import { useI18n } from '@/i18n';
 import { colors, radius, space } from '@/theme';
 
@@ -40,10 +41,10 @@ export function SectionGrid({ event }: { event: OrganizerEvent }) {
         const count = counts[s];
         return (
           <Link key={s} href={{ pathname: `/organizer/[eventId]/${s}` as const, params: { eventId: event.id } }} asChild>
-            <Pressable
+            <Tappable pressedStyle={styles.pressed}
               accessibilityRole="button"
               accessibilityLabel={count !== undefined ? `${label}: ${count}` : label}
-              style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+              style={styles.card}
             >
               <View style={styles.top}>
                 <View style={[styles.bubble, { backgroundColor: look.bg }]}>
@@ -54,7 +55,7 @@ export function SectionGrid({ event }: { event: OrganizerEvent }) {
               <Text style={styles.label} numberOfLines={1}>
                 {label}
               </Text>
-            </Pressable>
+            </Tappable>
           </Link>
         );
       })}

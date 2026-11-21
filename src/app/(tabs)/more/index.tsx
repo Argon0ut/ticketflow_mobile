@@ -1,9 +1,9 @@
 import { Link, router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { hasRole, useAuth } from '@/auth';
-import { H2, Screen, Segments } from '@/components/kit';
+import { H2, linkStyle, Screen, Segments, Tappable } from '@/components/kit';
 import { Button, Card } from '@/components/ui';
 import { useUnread } from '@/features/support/unread';
 import { LOCALES, useI18n, type Locale } from '@/i18n';
@@ -12,10 +12,10 @@ import { colors, space } from '@/theme';
 function MenuRow({ href, label, trailing, first }: { href: Href; label: string; trailing?: string; first?: boolean }) {
   return (
     <Link href={href} asChild>
-      <Pressable
+      <Tappable
         accessibilityRole="button"
         accessibilityLabel={trailing ? `${label}: ${trailing}` : label}
-        style={({ pressed }) => [styles.row, !first && styles.divider, pressed && { opacity: 0.6 }]}
+        style={linkStyle(styles.row, !first && styles.divider)}
       >
         <Text style={styles.rowLabel}>{label}</Text>
         {trailing ? (
@@ -24,7 +24,7 @@ function MenuRow({ href, label, trailing, first }: { href: Href; label: string; 
           </View>
         ) : null}
         <Text style={styles.chevron}>›</Text>
-      </Pressable>
+      </Tappable>
     </Link>
   );
 }

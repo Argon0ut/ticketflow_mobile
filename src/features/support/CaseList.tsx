@@ -1,8 +1,8 @@
 import { Link } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import type { SupportCase } from '@/api/platform';
-import { Badge } from '@/components/kit';
+import { Badge, linkStyle, Tappable } from '@/components/kit';
 import { useI18n } from '@/i18n';
 import { STATUS_TONE } from '@/lib/labels';
 import { colors, radius, space } from '@/theme';
@@ -14,9 +14,9 @@ export function CaseList({ cases }: { cases: SupportCase[] }) {
     <View style={styles.list}>
       {cases.map((c, i) => (
         <Link key={c.id} href={{ pathname: '/support/[caseId]', params: { caseId: c.id } }} asChild>
-          <Pressable
+          <Tappable
             accessibilityRole="button"
-            style={({ pressed }) => [styles.row, i > 0 && styles.divider, pressed && { opacity: 0.7 }]}
+            style={linkStyle(styles.row, i > 0 && styles.divider)}
           >
             <Text style={styles.subject} numberOfLines={1}>
               {c.subject}
@@ -30,7 +30,7 @@ export function CaseList({ cases }: { cases: SupportCase[] }) {
               {c.escalated && <Badge tone="danger">{t('support.escalated')}</Badge>}
               <Badge tone={STATUS_TONE[c.status]}>{t(`caseStatus.${c.status}`)}</Badge>
             </View>
-          </Pressable>
+          </Tappable>
         </Link>
       ))}
     </View>

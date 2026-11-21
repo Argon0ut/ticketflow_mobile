@@ -1,9 +1,9 @@
 import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { platform, type EventSummary } from '@/api/platform';
-import { Empty, ErrorBox, Field, Select, kitStyles } from '@/components/kit';
+import { Empty, ErrorBox, Field, Select, Tappable, kitStyles } from '@/components/kit';
 import { Button } from '@/components/ui';
 import { useLoad } from '@/hooks/useLoad';
 import { useI18n } from '@/i18n';
@@ -138,10 +138,10 @@ function EventCard({ event: e }: { event: EventSummary }) {
   const { t, dateTime } = useI18n();
   return (
     <Link href={{ pathname: '/events/[eventId]', params: { eventId: e.id } }} asChild>
-      <Pressable
+      <Tappable
         accessibilityRole="button"
         accessibilityLabel={e.title}
-        style={({ pressed }) => [styles.card, pressed && { opacity: 0.7 }]}
+        style={styles.card}
       >
         {e.cover_image_url ? (
           <Image source={{ uri: e.cover_image_url }} style={styles.cover} accessibilityIgnoresInvertColors />
@@ -159,7 +159,7 @@ function EventCard({ event: e }: { event: EventSummary }) {
             {e.venue_name}, {e.venue_city}
           </Text>
         </View>
-      </Pressable>
+      </Tappable>
     </Link>
   );
 }

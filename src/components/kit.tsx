@@ -14,6 +14,7 @@ import {
   Text,
   TextInput,
   View,
+  type PressableProps,
   type ScrollViewProps,
   type StyleProp,
   type TextInputProps,
@@ -305,13 +306,36 @@ export function Segments<K extends string>({
   );
 }
 
+/**
+ * A Pressable that can sit inside `<Link asChild>`. Link's Slot merges the
+ * child's `style` as a plain object, so a `({ pressed }) => …` style written
+ * on a Pressable there is silently dropped (no layout, no card). Pass a plain
+ * style here; the pressed feedback is applied inside.
+ */
+export function Tappable({
+  style,
+  pressedStyle,
+  ...rest
+}: Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle>; pressedStyle?: StyleProp<ViewStyle> }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      {...rest}
+      style={({ pressed }) => [style, pressed && (pressedStyle ?? styles.pressedDefault)]}
+    />
+  );
+}
+
+/** Flattens styles for a child of `<Link asChild>` (its Slot rejects style arrays). */
+export const linkStyle = (...s: StyleProp<ViewStyle>[]) => StyleSheet.flatten(s);
+
 /** A tappable list row that navigates (the web's card links). */
 export function LinkRow({ href, children, style }: { href: Href; children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
     <Link href={href} asChild>
-      <Pressable accessibilityRole="button" style={({ pressed }) => [styles.card, style, pressed && { opacity: 0.7 }]}>
+      <Tappable style={linkStyle(styles.card, style)}>
         {children}
-      </Pressable>
+      </Tappable>
     </Link>
   );
 }
@@ -623,6 +647,7 @@ const styles = StyleSheet.create({
     gap: space.md,
   },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.xl, gap: space.lg },
+  pressedDefault: { opacity: 0.7 },
   pickerBody: { gap: space.lg, paddingTop: space.sm, paddingBottom: space.md },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
 });
