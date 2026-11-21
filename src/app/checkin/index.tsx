@@ -38,7 +38,7 @@ export default function EventsScreen() {
       refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} />}
       ListEmptyComponent={<Text style={styles.empty}>{t('events.empty')}</Text>}
       renderItem={({ item }) => (
-        <Link href={{ pathname: '/events/[eventId]', params: { eventId: item.id } }} asChild>
+        <Link href={{ pathname: '/checkin/events/[eventId]', params: { eventId: item.id } }} asChild>
           <Pressable accessibilityRole="button">
             <Card style={styles.card}>
               <Text style={[styles.status, { color: PHASE_COLOR[item.phase] }]}>

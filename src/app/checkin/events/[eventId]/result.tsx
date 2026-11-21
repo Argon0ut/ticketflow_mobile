@@ -18,7 +18,7 @@ export default function ScanResultScreen() {
     if (title) AccessibilityInfo.announceForAccessibility(title);
   }, [title]);
 
-  if (!result) return <Redirect href={{ pathname: '/events/[eventId]', params: { eventId } }} />;
+  if (!result) return <Redirect href={{ pathname: '/checkin/events/[eventId]', params: { eventId } }} />;
 
   const { result: outcome, ticket, previous_check_in, stats } = result;
   const style = outcomeStyle[outcome];
@@ -33,7 +33,7 @@ export default function ScanResultScreen() {
   const openDetails = () => {
     if (!ticket) return;
     router.replace({
-      pathname: '/events/[eventId]/attendee/[ticketId]',
+      pathname: '/checkin/events/[eventId]/attendee/[ticketId]',
       params: { eventId, ticketId: ticket.id },
     });
   };

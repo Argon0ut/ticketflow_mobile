@@ -28,7 +28,8 @@ in-process mock (`src/api/mock/`) with the same accounts and rules.
 | 1.3 | Event Admin role is separate from Platform Admin | 1 |
 
 **Out of scope (SRS §8):** offline scanner sync (bonus), store publication, attendee/organizer
-native apps.
+native screens. Attendees, organizers and platform admins use the website in the app's BiletFlow
+tab instead (Stage 8).
 
 ## Stages
 
@@ -96,6 +97,18 @@ Each stage is complete only when it is integrated, typechecks, lints and is docu
 - Demo rehearsal: print a ticket in grayscale on A4, scan it, scan again (already used), scan a
   Campaign QR (rejected), undo, re-scan (SRS §11 success criteria).
 
+### Stage 8 — Website in the app ✅
+- Two tabs: **BiletFlow** (the website in a WebView, `EXPO_PUBLIC_WEB_URL`) and **Check-in**
+  (Stages 0–7, now under `src/app/checkin/`).
+- Links to other sites, `mailto:` and `tel:` open outside the app; the Android back button walks
+  the website's history.
+- The website talks to the app through `window.ReactNativeWebView` (ticketflow_frontend
+  `src/lib/nativeApp.ts`), accepted only from `EXPO_PUBLIC_WEB_URL`: downloads (ticket PDF,
+  attendee and payment CSVs, Campaign QR PNG) open the share sheet, or on Android are saved to a
+  folder the user picks; "Copy" buttons use the phone's clipboard.
+- Tested on an Android emulator as attendee, organizer and platform admin: every website page,
+  checkout and cancel, all downloads, copy link, cover upload, `window.confirm`, language switch.
+
 ### Bonus (only if the core flow is stable, SRS §13.4)
 - Offline scanning with a local ticket cache and queued check-ins.
 - Multi-gate stats breakdown.
@@ -105,10 +118,11 @@ Each stage is complete only when it is integrated, typechecks, lints and is docu
 ```
 src/
   app/                       routes only
-    _layout.tsx              providers + protected stacks
-    sign-in.tsx
-    (app)/
-      _layout.tsx
+    _layout.tsx              providers + the two tabs
+    index.tsx                BiletFlow tab: the website (WebView)
+    checkin/                 Check-in tab
+      _layout.tsx            protected stacks
+      sign-in.tsx
       index.tsx              assigned events
       settings.tsx
       events/[eventId]/
@@ -122,6 +136,7 @@ src/
     client.ts                ApiClient interface + factory
     http.ts                  HttpApiClient (backend) with token refresh
     mock/                    MockApiClient + seed data
+  web/                       website bridge: downloads, clipboard
   auth/                      session context + secure storage
   i18n/                      dictionaries + provider
   components/                shared UI

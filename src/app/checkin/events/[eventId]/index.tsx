@@ -74,10 +74,10 @@ export default function EventDashboardScreen() {
         )}
       </Card>
 
-      <Link href={{ pathname: '/events/[eventId]/scan', params: { eventId } }} asChild>
+      <Link href={{ pathname: '/checkin/events/[eventId]/scan', params: { eventId } }} asChild>
         <Button title={t('event.scan')} disabled={cancelled} style={styles.scanButton} />
       </Link>
-      <Link href={{ pathname: '/events/[eventId]/attendees', params: { eventId } }} asChild>
+      <Link href={{ pathname: '/checkin/events/[eventId]/attendees', params: { eventId } }} asChild>
         <Button title={t('event.search')} variant="secondary" />
       </Link>
     </ScrollView>

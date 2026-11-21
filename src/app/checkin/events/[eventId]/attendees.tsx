@@ -55,7 +55,7 @@ export default function AttendeesScreen() {
           ItemSeparatorComponent={() => <View style={styles.separator} />}
           renderItem={({ item }) => (
             <Link
-              href={{ pathname: '/events/[eventId]/attendee/[ticketId]', params: { eventId, ticketId: item.id } }}
+              href={{ pathname: '/checkin/events/[eventId]/attendee/[ticketId]', params: { eventId, ticketId: item.id } }}
               asChild
             >
               <Pressable accessibilityRole="button" style={({ pressed }) => [styles.row, pressed && styles.pressed]}>

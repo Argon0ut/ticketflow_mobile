@@ -68,7 +68,9 @@ export default function ScanScreen() {
         const result = await api.scan(eventId, payload);
         Haptics.notificationAsync(HAPTIC[result.result]).catch(() => {});
         setLastResult(result);
-        router.push({ pathname: '/events/[eventId]/result', params: { eventId } });
+        // "Scan next" returns to this screen; the next typed code starts empty.
+        setManual('');
+        router.push({ pathname: '/checkin/events/[eventId]/result', params: { eventId } });
       } catch (e) {
         const code = e instanceof ApiError ? e.code : 'server';
         if (code === 'unauthorized') handleUnauthorized();
@@ -99,7 +101,7 @@ export default function ScanScreen() {
     if (value.startsWith(`${TICKET_QR_PREFIX}.`) || /^https?:\/\//i.test(value)) {
       submit(value);
     } else {
-      router.push({ pathname: '/events/[eventId]/attendees', params: { eventId, q: value } });
+      router.push({ pathname: '/checkin/events/[eventId]/attendees', params: { eventId, q: value } });
     }
   };
 
