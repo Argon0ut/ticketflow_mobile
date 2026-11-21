@@ -11,7 +11,7 @@ import { useI18n } from '@/i18n';
 import { colors, space, stackScreenOptions } from '@/theme';
 
 // Deep links and "create event" land on a section; keep the overview under it.
-export const unstable_settings = { initialRouteName: 'index' };
+export const unstable_settings = { anchor: 'index' };
 
 // Loads the organizer event once for all its sections (web EventManageLayout).
 export default function ManagedEventLayout() {

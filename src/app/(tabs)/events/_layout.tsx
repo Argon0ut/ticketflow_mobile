@@ -5,7 +5,7 @@ import { stackScreenOptions } from '@/theme';
 
 // Deep links (Campaign QR, shared event links) open the event with the list
 // underneath, so the back button leads to all events (web "← event.back").
-export const unstable_settings = { initialRouteName: 'index' };
+export const unstable_settings = { anchor: 'index' };
 
 export default function TabsEventsLayout() {
   const { t } = useI18n();

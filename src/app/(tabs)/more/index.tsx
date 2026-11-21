@@ -33,7 +33,11 @@ function MenuRow({ href, label, trailing, first }: { href: Href; label: string; 
 function NotificationsRow() {
   const { t } = useI18n();
   const { unread, refresh } = useUnread();
-  useFocusEffect(useCallback(() => refresh(), [refresh]));
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+    }, [refresh]),
+  );
   return (
     <MenuRow
       first

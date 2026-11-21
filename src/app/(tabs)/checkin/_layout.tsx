@@ -4,7 +4,7 @@ import { useI18n } from '@/i18n';
 import { stackScreenOptions } from '@/theme';
 
 // Screens opened from another tab or a link keep this tab's list underneath.
-export const unstable_settings = { initialRouteName: 'index' };
+export const unstable_settings = { anchor: 'index' };
 
 export default function CheckinLayout() {
   const { t } = useI18n();

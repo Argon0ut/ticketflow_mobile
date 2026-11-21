@@ -5,7 +5,7 @@ import { stackScreenOptions } from '@/theme';
 
 // An order opened right after registration (or from a link) keeps the order
 // list underneath it.
-export const unstable_settings = { initialRouteName: 'index' };
+export const unstable_settings = { anchor: 'index' };
 
 export default function TabsTicketsLayout() {
   const { t } = useI18n();

@@ -8,7 +8,7 @@ import { useI18n } from '@/i18n';
 import { colors, stackScreenOptions } from '@/theme';
 
 // Screens opened from another tab or a link keep this tab's list underneath.
-export const unstable_settings = { initialRouteName: 'index' };
+export const unstable_settings = { anchor: 'index' };
 
 // Web RequireAuth + RequireOrganizer: organizer screens need the organizer
 // role, which the backend grants when the user saves an organizer profile.
