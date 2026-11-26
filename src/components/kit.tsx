@@ -34,11 +34,11 @@ import { Button } from './ui';
 export type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
 
 export const toneColors: Record<Tone, { bg: string; fg: string; border: string }> = {
-  neutral: { bg: '#F1F5F9', fg: '#334155', border: '#CBD5E1' },
-  success: { bg: '#D1FAE5', fg: '#065F46', border: '#A7F3D0' },
-  warning: { bg: '#FEF3C7', fg: '#78350F', border: '#FCD34D' },
-  danger: { bg: '#FEE2E2', fg: '#991B1B', border: '#FECACA' },
-  info: { bg: '#E0F2FE', fg: '#075985', border: '#BAE6FD' },
+  neutral: { bg: '#F5F5F4', fg: '#44403C', border: '#E7E5E4' },
+  success: { bg: '#ECFDF5', fg: '#065F46', border: '#A7F3D0' },
+  warning: { bg: '#FFFBEB', fg: '#78350F', border: '#FDE68A' },
+  danger: { bg: '#FFF1F2', fg: '#9F1239', border: '#FECDD3' },
+  info: { bg: '#F0F9FF', fg: '#075985', border: '#BAE6FD' },
 };
 
 /** Scrollable page body with standard padding; pass `onRefresh` for pull-to-refresh. */
@@ -118,7 +118,8 @@ export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => v
 export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
   const c = toneColors[tone];
   return (
-    <View style={[styles.badge, { backgroundColor: c.bg }]}>
+    <View style={[styles.badge, { backgroundColor: c.bg, borderColor: c.border }]}>
+      <View style={[styles.dot, { backgroundColor: c.fg }]} />
       <Text style={[styles.badgeText, { color: c.fg }]}>{children}</Text>
     </View>
   );
@@ -296,7 +297,7 @@ export function Segments<K extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             onPress={() => onChange(i.key)}
-            style={[styles.segment, active && styles.segmentActive]}
+            style={[styles.segment, active ? styles.segmentActive : styles.segmentIdle]}
           >
             <Text style={[styles.segmentText, active && styles.segmentTextActive]}>{i.label}</Text>
           </Pressable>
@@ -577,8 +578,8 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 export const kitStyles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.lg - 4,
+    borderWidth: StyleSheet.hairlineWidth * 2,
     borderColor: colors.border,
     padding: space.lg,
     gap: space.xs,
@@ -587,23 +588,33 @@ export const kitStyles = StyleSheet.create({
 
 const styles = StyleSheet.create({
   screen: { padding: space.lg, gap: space.lg, paddingBottom: space.xxl * 2 },
-  h1: { fontSize: 24, fontWeight: '800', color: colors.text },
-  h2: { fontSize: 18, fontWeight: '700', color: colors.text },
+  h1: { fontSize: 28, lineHeight: 32, fontWeight: '700', letterSpacing: -0.8, color: colors.text },
+  h2: { fontSize: 18, fontWeight: '600', letterSpacing: -0.3, color: colors.text },
   muted: { fontSize: 14, color: colors.textMuted },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  notice: { borderWidth: 1, borderRadius: radius.md, padding: space.md, gap: space.sm },
-  badge: { alignSelf: 'flex-start', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
-  badgeText: { fontSize: 12, fontWeight: '700' },
+  notice: { borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: radius.md, padding: space.md, gap: space.sm },
+  badge: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderRadius: radius.pill,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+  },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  badgeText: { fontSize: 12, fontWeight: '600' },
   field: { gap: space.xs },
-  label: { fontSize: 14, color: colors.textMuted },
+  label: { fontSize: 14, fontWeight: '500', color: colors.neutral },
   hint: { fontSize: 12, color: colors.textMuted },
   input: {
     minHeight: 48,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.md,
+    borderRadius: radius.sm + 2,
     backgroundColor: colors.surface,
-    paddingHorizontal: space.md,
+    paddingHorizontal: space.md + 2,
     paddingVertical: space.sm,
     fontSize: 16,
     color: colors.text,
@@ -622,7 +633,7 @@ const styles = StyleSheet.create({
     padding: space.md,
     gap: 2,
   },
-  statValue: { fontSize: 22, fontWeight: '800', color: colors.text, fontVariant: ['tabular-nums'] },
+  statValue: { fontSize: 26, fontWeight: '600', letterSpacing: -0.6, color: colors.text, fontVariant: ['tabular-nums'] },
   statGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   empty: {
     borderWidth: 1,
@@ -633,12 +644,13 @@ const styles = StyleSheet.create({
   },
   pagerButton: { minHeight: 40, paddingHorizontal: space.md },
   segments: { gap: space.xs, paddingVertical: space.xs },
-  segment: { paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: 999, backgroundColor: colors.surface },
-  segmentActive: { backgroundColor: colors.primary },
-  segmentText: { fontSize: 14, fontWeight: '600', color: colors.textMuted },
+  segment: { paddingHorizontal: space.md + 2, paddingVertical: space.sm, borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth * 2 },
+  segmentIdle: { backgroundColor: colors.surface, borderColor: colors.border },
+  segmentActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  segmentText: { fontSize: 14, fontWeight: '500', color: colors.neutral },
   segmentTextActive: { color: colors.primaryText },
   card: kitStyles.card,
-  backdrop: { flex: 1, backgroundColor: 'rgba(15,23,42,0.4)' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(12,10,9,0.4)' },
   sheet: {
     backgroundColor: colors.surface,
     borderTopLeftRadius: radius.lg,

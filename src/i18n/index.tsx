@@ -19,6 +19,8 @@ interface I18nValue {
   /** Website format: weekday, day, month, time — in the event's own time zone. */
   dateTime: (iso: string, timeZone: string) => string;
   time: (iso: string, timeZone?: string) => string;
+  /** Day of month and short month name, for date badges. */
+  dayMonth: (iso: string, timeZone: string) => { day: string; month: string };
   formatDateTime: (iso: string, timeZone?: string) => string;
   formatTime: (iso: string, timeZone?: string) => string;
 }
@@ -82,6 +84,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       dateTime: (iso, tz) =>
         fmt(iso, { weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }, tz),
       time: (iso, tz) => fmt(iso, { hour: '2-digit', minute: '2-digit' }, tz),
+      dayMonth: (iso, tz) => ({
+        day: fmt(iso, { day: 'numeric' }, tz),
+        month: fmt(iso, { month: 'short' }, tz).replace('.', ''),
+      }),
       formatDateTime: (iso, tz) =>
         fmt(iso, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }, tz),
       formatTime: (iso, tz) => fmt(iso, { hour: '2-digit', minute: '2-digit' }, tz),

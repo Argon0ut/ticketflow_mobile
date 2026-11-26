@@ -36,7 +36,7 @@ function TabsNavigator() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
-        tabBarStyle: { borderTopColor: colors.border },
+        tabBarStyle: { borderTopColor: colors.border, backgroundColor: colors.bg },
       }}
     >
       <Tabs.Screen name="events" options={{ title: t('nav.events'), tabBarIcon: icon('calendar') }} />

@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     padding: space.md,
     gap: 2,
   },
-  phaseActive: { borderColor: colors.primary, backgroundColor: '#EEF2FF' },
+  phaseActive: { borderColor: colors.primary, backgroundColor: '#F5F5F4' },
   title: { fontSize: 16, fontWeight: '700', color: colors.text },
   muted: { fontSize: 14, color: colors.textMuted },
   hint: { fontSize: 12, color: colors.textMuted },

@@ -1,9 +1,11 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 
 import { platform, type OrderIn, type OrderPreview, type Promo, type PublicEvent } from '@/api/platform';
 import { useAuth } from '@/auth';
+import { Cover } from '@/components/art';
 import { ConfirmAction, ErrorBox, H1, H2, Muted, Notice, Screen, toneColors } from '@/components/kit';
 import { Button, Card, Loading } from '@/components/ui';
 import { useLoad } from '@/hooks/useLoad';
@@ -57,6 +59,7 @@ function EventView({
   onRefresh: () => void;
 }) {
   const { t, money, dateTime } = useI18n();
+  const { width } = useWindowDimensions();
   const { user } = useAuth();
   const [qty, setQty] = useState<Record<string, number>>({});
   const [applied, setApplied] = useState<AppliedPromo | null>(null);
@@ -149,24 +152,32 @@ function EventView({
 
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh} automaticallyAdjustKeyboardInsets>
-      {event.cover_image_url && (
-        <Image source={{ uri: event.cover_image_url }} style={styles.cover} accessibilityIgnoresInvertColors />
-      )}
+      <Cover event={event} orbSize={width * 0.4} style={styles.cover} />
       <View style={styles.head}>
         <Text style={styles.category}>{t(`category.${event.category}`)}</Text>
         <H1>{event.title}</H1>
         {event.phase === 'active' && (
           <View style={styles.activePill}>
-            <Text style={styles.activeText}>● {t('phase.active')}</Text>
+            <View style={styles.activeDot} />
+            <Text style={styles.activeText}>{t('phase.active')}</Text>
           </View>
         )}
       </View>
       <View style={styles.facts}>
-        <Text style={styles.fact}>🗓 {dateTime(event.starts_at, event.timezone)}</Text>
-        <Text style={styles.fact}>
-          📍 {event.venue_name}, {event.venue_address}, {event.venue_city}
-        </Text>
-        <Muted>{t('event.organizer', { name: event.organizer.display_name })}</Muted>
+        <View style={styles.factRow}>
+          <Ionicons name="calendar-outline" size={19} color={colors.textMuted} />
+          <Text style={styles.fact}>{dateTime(event.starts_at, event.timezone)}</Text>
+        </View>
+        <View style={[styles.factRow, styles.factDivider]}>
+          <Ionicons name="location-outline" size={19} color={colors.textMuted} />
+          <Text style={styles.fact}>
+            {event.venue_name}, {event.venue_address}, {event.venue_city}
+          </Text>
+        </View>
+        <View style={[styles.factRow, styles.factDivider]}>
+          <Ionicons name="person-outline" size={19} color={colors.textMuted} />
+          <Muted style={styles.factMuted}>{t('event.organizer', { name: event.organizer.display_name })}</Muted>
+        </View>
       </View>
       {event.description ? <Text style={styles.description}>{event.description}</Text> : null}
       {user && (
@@ -328,7 +339,10 @@ function StepButton({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.step, (disabled || pressed) && { opacity: disabled ? 0.3 : 0.6 }]}
+      style={({ pressed }) => [
+        styles.step,
+        disabled ? { opacity: 0.3 } : pressed && { transform: [{ scale: 0.92 }], backgroundColor: colors.border },
+      ]}
     >
       <Text style={styles.stepText}>{glyph}</Text>
     </Pressable>
@@ -336,43 +350,54 @@ function StepButton({
 }
 
 const styles = StyleSheet.create({
-  cover: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.lg, backgroundColor: colors.border },
+  cover: { aspectRatio: 16 / 10, borderRadius: 28 },
   head: { gap: space.xs },
-  category: { fontSize: 12, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase', color: colors.primary },
+  category: { fontSize: 12, fontWeight: '600', letterSpacing: 0.8, textTransform: 'uppercase', color: colors.textMuted },
   activePill: {
     alignSelf: 'flex-start',
-    backgroundColor: toneColors.success.bg,
-    borderRadius: 999,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#10B981',
+    borderRadius: radius.pill,
     paddingHorizontal: space.md,
     paddingVertical: space.xs,
     marginTop: space.xs,
   },
-  activeText: { color: toneColors.success.fg, fontWeight: '700', fontSize: 14 },
-  facts: { gap: space.xs },
-  fact: { fontSize: 15, color: colors.text },
-  description: { fontSize: 15, lineHeight: 22, color: colors.text },
+  activeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#FFFFFF' },
+  activeText: { color: '#FFFFFF', fontWeight: '600', fontSize: 14 },
+  facts: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderColor: colors.border,
+  },
+  factRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md },
+  factDivider: { borderTopWidth: StyleSheet.hairlineWidth * 2, borderTopColor: colors.border },
+  fact: { flex: 1, fontSize: 15, color: colors.text },
+  factMuted: { flex: 1 },
+  description: { fontSize: 16, lineHeight: 24, color: colors.neutral },
   actions: { gap: space.sm },
-  panel: { gap: space.md },
+  panel: { gap: space.md, borderRadius: radius.lg },
   type: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth * 2,
     borderColor: colors.border,
     borderRadius: radius.md,
     padding: space.md,
   },
   typeInfo: { flex: 1, gap: 2 },
-  typeName: { fontSize: 16, fontWeight: '700', color: colors.text },
+  typeName: { fontSize: 16, fontWeight: '600', color: colors.text },
   typeMeta: { fontSize: 14, color: colors.textMuted },
   typeHint: { fontSize: 12, color: colors.textMuted },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   step: {
     width: 44,
     height: 44,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderRadius: 22,
+    backgroundColor: colors.subtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -385,9 +410,9 @@ const styles = StyleSheet.create({
   promoInput: {
     flex: 1,
     minHeight: 52,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth * 2,
     borderColor: colors.border,
-    borderRadius: radius.md,
+    borderRadius: radius.pill,
     paddingHorizontal: space.md,
     fontSize: 16,
     color: colors.text,
@@ -402,5 +427,5 @@ const styles = StyleSheet.create({
   totalLabel: { fontSize: 14, color: colors.textMuted },
   num: { fontSize: 14, color: colors.text, fontVariant: ['tabular-nums'] },
   discount: { color: colors.success },
-  grand: { fontSize: 18, fontWeight: '800', color: colors.text },
+  grand: { fontSize: 18, fontWeight: '700', letterSpacing: -0.3, color: colors.text },
 });

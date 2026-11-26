@@ -1,22 +1,26 @@
 import type { ScanOutcome } from '@/api';
 
+// Ink on warm paper, as on the website (Tailwind's stone scale). Colour comes only from the
+// category orbs (components/art.tsx) and the status tones.
 export const colors = {
-  bg: '#F5F6FA',
+  bg: '#FAFAF9',
   surface: '#FFFFFF',
-  border: '#E3E6EE',
-  text: '#141826',
-  textMuted: '#5D6478',
-  primary: '#3B3FD8',
+  subtle: '#F5F5F4',
+  border: '#E7E5E4',
+  borderStrong: '#D6D3D1',
+  text: '#0C0A09',
+  textMuted: '#78716C',
+  primary: '#0C0A09',
   primaryText: '#FFFFFF',
-  danger: '#C62828',
-  success: '#1B7F3B',
+  danger: '#BE123C',
+  success: '#047857',
   warning: '#B45309',
-  info: '#1E5AA8',
-  neutral: '#4B5263',
+  info: '#0369A1',
+  neutral: '#57534E',
 };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
-export const radius = { sm: 8, md: 12, lg: 20 };
+export const radius = { sm: 10, md: 16, lg: 24, pill: 999 };
 
 // Every result pairs a color with an icon and a text label (SRS 4.3.1/NFR:
 // never rely on color alone). Icons are plain glyphs to avoid an icon font.
@@ -34,6 +38,8 @@ export const outcomeStyle: Record<ScanOutcome, { bg: string; icon: string }> = {
 export const stackScreenOptions = {
   headerTintColor: colors.primary,
   headerTitleStyle: { color: colors.text },
+  headerStyle: { backgroundColor: colors.bg },
+  headerShadowVisible: false,
   contentStyle: { backgroundColor: colors.bg },
   headerBackButtonDisplayMode: 'minimal' as const,
 };

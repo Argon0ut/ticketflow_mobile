@@ -23,6 +23,8 @@ function RootNavigator() {
       screenOptions={{
         headerTintColor: colors.primary,
         headerTitleStyle: { color: colors.text },
+        headerStyle: { backgroundColor: colors.bg },
+        headerShadowVisible: false,
         contentStyle: { backgroundColor: colors.bg },
         headerBackButtonDisplayMode: 'minimal',
       }}

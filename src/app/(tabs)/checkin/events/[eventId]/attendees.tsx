@@ -29,7 +29,7 @@ type IconName = ComponentProps<typeof Ionicons>['name'];
 
 // Status = color + icon + text (never color alone).
 const STATUS_LOOK: Record<TicketStatus, { fg: string; bg: string; icon: IconName }> = {
-  valid: { fg: '#334155', bg: '#F1F5F9', icon: 'ellipse-outline' },
+  valid: { fg: '#44403C', bg: '#F5F5F4', icon: 'ellipse-outline' },
   checked_in: { fg: '#065F46', bg: '#D1FAE5', icon: 'checkmark-circle' },
   cancelled: { fg: '#991B1B', bg: '#FEE2E2', icon: 'close-circle' },
   refunded: { fg: '#991B1B', bg: '#FEE2E2', icon: 'close-circle' },
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
-    shadowColor: '#0F172A',
+    shadowColor: '#0C0A09',
     shadowOpacity: 0.06,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },

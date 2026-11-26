@@ -20,7 +20,7 @@ const SECTION_LOOK: Record<EventSection, { icon: IconName; tint: string; bg: str
   staff: { icon: 'id-card-outline', tint: '#7C3AED', bg: '#EDE9FE' },
   campaigns: { icon: 'megaphone-outline', tint: '#DB2777', bg: '#FCE7F3' },
   analytics: { icon: 'stats-chart-outline', tint: '#D97706', bg: '#FEF3C7' },
-  history: { icon: 'time-outline', tint: '#475569', bg: '#F1F5F9' },
+  history: { icon: 'time-outline', tint: '#57534E', bg: '#F5F5F4' },
   support: { icon: 'chatbubbles-outline', tint: '#0D9488', bg: '#CCFBF1' },
 };
 
@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
-    shadowColor: '#0F172A',
+    shadowColor: '#0C0A09',
     shadowOpacity: 0.06,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },

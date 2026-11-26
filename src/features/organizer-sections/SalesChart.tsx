@@ -43,7 +43,7 @@ export function SalesChart({ points }: { points: Analytics['sales_over_time'] })
             <View
               style={[
                 styles.bar,
-                selected === i && { backgroundColor: '#3730A3' },
+                selected === i && { backgroundColor: colors.primary },
                 { height: `${(p.tickets / max) * 100}%`, minHeight: p.tickets > 0 ? 2 : 0 },
               ]}
             />
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   slot: { flex: 1, maxWidth: 48, height: '100%', justifyContent: 'flex-end' },
-  bar: { width: '100%', backgroundColor: '#6366F1', borderTopLeftRadius: 4, borderTopRightRadius: 4 },
+  bar: { width: '100%', backgroundColor: '#A8A29E', borderTopLeftRadius: 4, borderTopRightRadius: 4 },
   axis: { flexDirection: 'row', justifyContent: 'space-between' },
   small: { fontSize: 12, color: colors.textMuted },
   toggle: { minHeight: 44, justifyContent: 'center', borderRadius: radius.sm },

@@ -9,6 +9,7 @@ import { useLoad } from '@/hooks/useLoad';
 import { useI18n } from '@/i18n';
 import { colors, radius, space } from '@/theme';
 import { SvgImage } from '@/components/SvgImage';
+import { Mesh, TearLine } from '@/components/art';
 
 // Refresh so a ticket flips to "checked in" while the attendee is at the door.
 const POLL_MS = 5000;
@@ -126,9 +127,11 @@ function TicketCard({ ticket, order }: { ticket: Order['tickets'][number]; order
   return (
     <View style={styles.ticket}>
       <View style={styles.band}>
-        <Text style={styles.brand}>BiletFlow</Text>
+        <Mesh category={event.category} />
+        <Text style={styles.brand}>BiletFlow · {ticket.ticket_type_name}</Text>
         <Text style={styles.bandTitle}>{event.title}</Text>
       </View>
+      <TearLine />
       <View style={styles.ticketBody}>
         {ticket.status === 'cancelled' || ticket.status === 'refunded' ? (
           <View style={[styles.qrBox, styles.void]} accessibilityLabel={status.text}>
@@ -198,26 +201,34 @@ const styles = StyleSheet.create({
   ticket: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth * 2,
     borderColor: colors.border,
     overflow: 'hidden',
   },
-  band: { backgroundColor: colors.primary, paddingHorizontal: space.lg, paddingVertical: space.md },
+  band: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.lg, gap: space.xs },
   brand: {
-    color: colors.primaryText,
-    opacity: 0.8,
+    color: '#FFFFFF',
+    opacity: 0.85,
     fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.5,
+    fontWeight: '600',
+    letterSpacing: 0.8,
     textTransform: 'uppercase',
   },
-  bandTitle: { color: colors.primaryText, fontSize: 18, fontWeight: '700' },
-  ticketBody: { padding: space.lg, gap: space.lg, alignItems: 'center' },
+  bandTitle: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: '600',
+    letterSpacing: -0.3,
+    textShadowColor: 'rgba(0,0,0,0.25)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 12,
+  },
+  ticketBody: { padding: space.lg, paddingTop: space.lg + space.xs, gap: space.lg, alignItems: 'center' },
   qrBox: { width: QR_SIZE, height: QR_SIZE, borderRadius: radius.sm },
   qr: { backgroundColor: '#FFFFFF' },
-  placeholder: { backgroundColor: '#F1F5F9' },
-  void: { backgroundColor: '#F1F5F9', alignItems: 'center', justifyContent: 'center' },
-  voidMark: { fontSize: 40, color: '#94A3B8' },
+  placeholder: { backgroundColor: '#F5F5F4' },
+  void: { backgroundColor: '#F5F5F4', alignItems: 'center', justifyContent: 'center' },
+  voidMark: { fontSize: 40, color: '#A8A29E' },
   details: { alignSelf: 'stretch', gap: space.sm },
   value: { fontSize: 15, fontWeight: '600', color: colors.text },
   mono: { fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }), fontSize: 12, color: colors.textMuted },
